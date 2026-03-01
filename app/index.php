@@ -1,22 +1,27 @@
 <?php
 function readSecret($secretName) {
-    $path = "/run/secrets/" . $secretName;
-    return file_exists($path) ? trim(file_get_contents($path)) : null;
+  $path = "/run/secrets/" . $secretName;
+  return file_exists($path) ? trim(file_get_contents($path)) : null;
 }
-
+ 
 $host = 'db-server';
 $user = 'app_user';
-$pass = readSecret('db_user_pass');
-$db   = 'my_app_db';
-
-$conn = new mysqli($host, $user, $pass, $db);
-
-if ($conn->connect_error) {
-    die("<div class='alert alert-danger'>❌ Connection failed: " . $conn->connect_error . "</div>");
+$pass = readSecret('db_pass_pass');
+$db   = getenv('DB_NAME') ?: 'my_app_db';
+ 
+if ($pass === null || $pass === '') {
+  die("❌ Secret db_pass_pass not found/empty");
 }
-
-// เปลี่ยนเป็น ORDER BY id ASC (น้อยไปมาก)
+ 
+$conn = new mysqli($host, $user, $pass, $db);
+if ($conn->connect_error) {
+  die("❌ Connection failed: " . $conn->connect_error);
+}
+ 
 $result = $conn->query("SELECT * FROM students ORDER BY id ASC");
+if (!$result) {
+  die("❌ Query error: " . $conn->error);
+}
 ?>
 
 <!DOCTYPE html>
